@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarCleanPro Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: 'Roboto', sans-serif; background: #f4f6f8; color: #222; }
+    header { background: #1a73e8; color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .container { width: min(960px, 95%); margin: 1.2rem auto; }
+    .card { background: #fff; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    input, select, textarea { width: 100%; margin-top: 0.35rem; padding: 0.55rem 0.7rem; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; }
+    .btn { background: #1a73e8; color: #fff; border: none; border-radius: 8px; padding: 0.65rem 1rem; font-weight: 700; cursor: pointer; }
+    .btn.secondary { background: #444; margin-left: 0.5rem; }
+    .flex-right { display: flex; align-items: center; gap: 0.6rem; }
+    .business-grid { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 0.5rem; }
+    .business-card { border: 1px solid #e1e7f0; border-radius: 8px; padding: 0.7rem 0.75rem; background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CarCleanPro Dashboard</h1>
+    <div class="flex-right">
+      <button id="homeBtn" class="btn secondary">Home</button>
+      <button id="logoutBtn" class="btn">Sign Out</button>
+    </div>
+  </header>
+  <div class="container">
+    <div class="card">
+      <h2 id="welcome">Welcome!</h2>
+      <p id="dashboard-tip">Add your car-cleaning business and enable customers to find you.</p>
+    </div>
+    <div class="card" id="owner-panel">
+      <h3>Your Business Sales & Messages</h3>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <div style="flex:1; min-width:210px; background:#f8fbff; border:1px solid #dfe7f3; border-radius:8px; padding:0.7rem;">
+          <div style="font-size:0.9rem;color:#555;">Business</div>
+          <div id="ownerBusinessName" style="font-weight:700; margin-top:0.2rem;">No business yet</div>
+        </div>
+        <div style="flex:1; min-width:150px; background:#f8fbff; border:1px solid #dfe7f3; border-radius:8px; padding:0.7rem;">
+          <div style="font-size:0.9rem;color:#555;">Total Sales</div>
+          <div id="ownerSalesTotal" style="font-weight:700; margin-top:0.2rem;">$0</div>
+        </div>
+        <div style="flex:1; min-width:150px; background:#f8fbff; border:1px solid #dfe7f3; border-radius:8px; padding:0.7rem;">
+          <div style="font-size:0.9rem;color:#555;">Orders</div>
+          <div id="ownerSalesCount" style="font-weight:700; margin-top:0.2rem;">0</div>
+        </div>
+        <div style="flex:1; min-width:150px; background:#f8fbff; border:1px solid #dfe7f3; border-radius:8px; padding:0.7rem;">
+          <div style="font-size:0.9rem;color:#555;">Messages</div>
+          <div id="ownerMessageCount" style="font-weight:700; margin-top:0.2rem;">0</div>
+        </div>
+      </div>
+      <div style="margin-top:.8rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:flex-end;">
+        <input id="saleCustomer" placeholder="Customer name" style="flex:1; min-width:180px;" />
+        <input id="saleAmount" placeholder="Sale amount" type="number" style="width:130px;" />
+        <button id="recordSaleBtn" class="btn">Record Sale</button>
+      </div>
+      <div id="ownerSaleStatus" style="margin-top:0.35rem; font-weight:600;"></div>
+    </div>
+    <div class="card">
+      <h3>Add / Update Your Business</h3>
+      <form id="businessForm">
+        <label>Business Name <input id="businessName" required placeholder="e.g. Sparkle Auto Care"></label>
+        <label>Service Type <input id="serviceType" required placeholder="e.g. Interior + Exterior"></label>
+        <label>Location <input id="location" required placeholder="City or neighborhood"></label>
+        <label>Price Range <input id="price" required placeholder="e.g. $30-$60"></label>
+        <label>Description <textarea id="description" rows="3" placeholder="What makes your service special?"></textarea></label>
+        <div style="margin-top:0.7rem;"><button class="btn">Save Business</button></div>
+      </form>
+      <div id="saveMessage" style="margin-top:0.5rem;color:green;font-weight:700"></div>
+    </div>
+    <div class="card">
+      <h3>Find Businesses (Customer Search)</h3>
+      <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+        <input id="searchLocation" placeholder="Search by location" style="flex:1;" />
+        <button id="searchBtn" class="btn">Search</button>
+      </div>
+      <div id="results" style="margin-top:1rem;"></div>
+    </div>
+    <div class="card">
+      <h3>Chat & Message a Business</h3>
+      <label>Choose business to message:
+        <select id="chatBusiness" style="width:100%; margin-top:0.35rem; padding:0.55rem; border-radius:8px; border:1px solid #ccc;"></select>
+      </label>
+      <div id="chatMessages" style="margin-top:0.8rem; border:1px solid #e1e7f0; border-radius:8px; min-height:180px; padding:0.7rem; background:#fafbfd;"></div>
+      <div style="display:flex; gap:.4rem; margin-top:0.6rem; align-items:flex-end; flex-wrap:wrap;">
+        <input id="chatInput" placeholder="Write message..." style="flex:1; min-width:200px;" />
+        <button id="sendMessageBtn" class="btn">Send as Customer</button>
+        <button id="ownerReplyBtn" class="btn secondary">Send as Owner</button>
+      </div>
+      <div id="chatStatus" style="margin-top:0.4rem; color:green; font-weight:600;"></div>
+    </div>
+  </div>
+  <script>
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) {
+      window.location.href = 'index.html';
+    }
+
+    const welcome = document.getElementById('welcome');
+    welcome.textContent = `Welcome back, ${currentUser}!`;
+
+    const logoutBtn = document.getElementById('logoutBtn');
+    const homeBtn = document.getElementById('homeBtn');
+    logoutBtn.onclick = () => {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    };
+    homeBtn.onclick = () => {
+      window.location.href = 'index.html';
+    };
+
+    const storageKey = 'carcleanpro_businesses';
+    const chatKey = 'carcleanpro_messages';
+    const salesKey = 'carcleanpro_sales';
+    const chatBusinessSelect = document.getElementById('chatBusiness');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendMessageBtn = document.getElementById('sendMessageBtn');
+    const ownerReplyBtn = document.getElementById('ownerReplyBtn');
+    const chatStatus = document.getElementById('chatStatus');
+    const ownerBusinessName = document.getElementById('ownerBusinessName');
+    const ownerSalesTotal = document.getElementById('ownerSalesTotal');
+    const ownerSalesCount = document.getElementById('ownerSalesCount');
+    const ownerMessageCount = document.getElementById('ownerMessageCount');
+    const ownerSaleStatus = document.getElementById('ownerSaleStatus');
+    const recordSaleBtn = document.getElementById('recordSaleBtn');
+    const saleAmount = document.getElementById('saleAmount');
+    const saleCustomer = document.getElementById('saleCustomer');
+
+    function loadMessages() {
+      try { return JSON.parse(localStorage.getItem(chatKey) || '[]'); }
+      catch { return []; }
+    }
+    function saveMessages(msgs) { localStorage.setItem(chatKey, JSON.stringify(msgs)); }
+    function loadSales() {
+      try { return JSON.parse(localStorage.getItem(salesKey) || '[]'); }
+      catch { return []; }
+    }
+    function saveSales(list) { localStorage.setItem(salesKey, JSON.stringify(list)); }
+
+    function updateOwnerPanel() {
+      const business = loadBusinesses().find(b => b.owner === currentUser);
+      if (!business) {
+        ownerBusinessName.textContent = 'No business yet';
+        ownerSalesTotal.textContent = '$0';
+        ownerSalesCount.textContent = '0';
+        ownerMessageCount.textContent = '0';
+        return;
+      }
+      ownerBusinessName.textContent = `${business.name} (${business.location})`;
+      const sales = loadSales().filter(s => s.businessId.toString() === business.id.toString());
+      const total = sales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      ownerSalesTotal.textContent = `$${total.toFixed(2)}`;
+      ownerSalesCount.textContent = `${sales.length}`;
+      const messages = loadMessages().filter(m => m.businessId.toString() === business.id.toString());
+      ownerMessageCount.textContent = `${messages.length}`;
+    }
+
+    function refreshChatBusinessOptions(list) {
+      const selected = chatBusinessSelect.value;
+      chatBusinessSelect.innerHTML = '<option value="">-- select business --</option>' +
+        list.map(b => `<option value="${b.id}">${b.name} (${b.location})</option>`).join('');
+      if (selected && [...chatBusinessSelect.options].some(o => o.value === selected)) {
+        chatBusinessSelect.value = selected;
+      } else if (list.length > 0) {
+        chatBusinessSelect.value = String(list[0].id);
+      } else {
+        chatBusinessSelect.value = '';
+      }
+      updateChatMessages();
+    }
+
+    function updateChatMessages() {
+      const businessId = chatBusinessSelect.value;
+      if (!businessId) {
+        chatMessages.innerHTML = '<p style="color:#666;">Choose a business to start messaging.</p>';
+        return;
+      }
+      const business = loadBusinesses().find(b => b.id.toString() === businessId);
+      if (!business) {
+        chatMessages.innerHTML = '<p style="color:#666;">Business not found.</p>';
+        return;
+      }
+      const messages = loadMessages().filter(m => m.businessId.toString() === businessId);
+      if (!messages.length) {
+        chatMessages.innerHTML = '<p style="color:#666;">No messages yet. Send one now!</p>';
+        return;
+      }
+      chatMessages.innerHTML = messages.map(m => {
+        const fromMe = m.from === 'me';
+        const fromOwner = m.from === 'owner';
+        const background = fromMe ? '#1a73e8' : fromOwner ? '#1a73e8' : '#e9ecef';
+        const color = fromMe || fromOwner ? '#fff' : '#222';
+        const author = fromMe ? 'Customer' : fromOwner ? 'Owner' : 'AI';
+        return `<div style="margin-bottom:0.35rem; display:flex; justify-content:${fromMe ? 'flex-end':'flex-start'};"><div style="padding:0.35rem 0.55rem; border-radius:10px; background:${background}; color:${color}; max-width:80%;"><strong style="font-size:0.75rem; display:block;">${author}</strong>${m.text}</div></div>`;
+      }).join('');
+    }
+
+    function sendChatMessage(from, text) {
+      const businessId = chatBusinessSelect.value;
+      if (!businessId) {
+        chatStatus.style.color = 'red';
+        chatStatus.textContent = 'Select a business first.';
+        return;
+      }
+      if (!text) {
+        chatStatus.style.color = 'red';
+        chatStatus.textContent = 'Type a message before sending.';
+        return;
+      }
+      const messages = loadMessages();
+      messages.push({ businessId: businessId, from, text, date: new Date().toISOString() });
+      saveMessages(messages);
+      chatInput.value = '';
+      chatStatus.style.color = 'green';
+      chatStatus.textContent = from === 'me' ? 'Message sent as Customer.' : 'Reply sent as Owner.';
+      updateChatMessages();
+      updateOwnerPanel();
+    }
+
+    sendMessageBtn.onclick = () => {
+      sendChatMessage('me', chatInput.value.trim());
+    };
+
+    ownerReplyBtn.onclick = () => {
+      const b = loadBusinesses().find(b => b.owner === currentUser);
+      if (!b) {
+        chatStatus.style.color = 'red';
+        chatStatus.textContent = 'Add your business first before replying.';
+        return;
+      }
+      sendChatMessage('owner', chatInput.value.trim());
+    };
+
+    chatBusinessSelect.onchange = () => {
+      updateChatMessages();
+    };
+
+    recordSaleBtn.onclick = () => {
+      const business = loadBusinesses().find(b => b.owner === currentUser);
+      if (!business) {
+        ownerSaleStatus.style.color = 'red';
+        ownerSaleStatus.textContent = 'Add your business first before recording sales.';
+        return;
+      }
+      const amount = Number(saleAmount.value);
+      const customer = saleCustomer.value.trim();
+      if (!customer || !amount || amount <= 0) {
+        ownerSaleStatus.style.color = 'red';
+        ownerSaleStatus.textContent = 'Enter customer name and a valid sale amount.';
+        return;
+      }
+      const sales = loadSales();
+      sales.push({ businessId: business.id, customer, amount, date: new Date().toISOString() });
+      saveSales(sales);
+      ownerSaleStatus.style.color = 'green';
+      ownerSaleStatus.textContent = 'Sale recorded successfully.';
+      saleAmount.value = '';
+      saleCustomer.value = '';
+      updateOwnerPanel();
+    };
+
+    function loadBusinesses() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBusinesses(list) {
+      localStorage.setItem(storageKey, JSON.stringify(list));
+    }
+
+    const businessForm = document.getElementById('businessForm');
+    const saveMessage = document.getElementById('saveMessage');
+    const results = document.getElementById('results');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchLocation = document.getElementById('searchLocation');
+
+    function renderList(filtered) {
+      if (!filtered.length) {
+        results.innerHTML = '<p style="color:#555;">No businesses found. Add one above to start.</p>';
+        return;
+      }
+      results.innerHTML = '<div class="business-grid">' + filtered.map(b =>
+        `<div class="business-card"><strong>${b.name}</strong><br><small>${b.serviceType}</small><br><span>Location: ${b.location}</span><br><span>Price: ${b.price}</span><p style="margin:0.35rem 0 0;">${b.description || 'No description yet.'}</p></div>`
+      ).join('') + '</div>';
+    }
+
+    businessForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const business = {
+        id: Date.now(),
+        owner: currentUser,
+        name: document.getElementById('businessName').value.trim(),
+        serviceType: document.getElementById('serviceType').value.trim(),
+        location: document.getElementById('location').value.trim(),
+        price: document.getElementById('price').value.trim(),
+        description: document.getElementById('description').value.trim(),
+      };
+      if (!business.name || !business.serviceType || !business.location || !business.price) {
+        saveMessage.textContent = 'Please fill all required fields.';
+        saveMessage.style.color = 'red';
+        return;
+      }
+      const list = loadBusinesses();
+      const existing = list.find(b => b.owner === currentUser);
+      if (existing) {
+        existing.name = business.name;
+        existing.serviceType = business.serviceType;
+        existing.location = business.location;
+        existing.price = business.price;
+        existing.description = business.description;
+      } else {
+        list.push(business);
+      }
+      saveBusinesses(list);
+      saveMessage.textContent = 'Business saved successfully. Customers can now find you!';
+      saveMessage.style.color = 'green';
+      showAll();
+      businessForm.reset();
+    });
+
+    searchBtn.onclick = () => {
+      const query = searchLocation.value.trim().toLowerCase();
+      const list = loadBusinesses();
+      if (!query) {
+        renderList(list);
+        return;
+      }
+      const filtered = list.filter(b => b.location.toLowerCase().includes(query) || b.name.toLowerCase().includes(query) || b.serviceType.toLowerCase().includes(query));
+      renderList(filtered);
+    };
+
+    function showAll() {
+      renderList(loadBusinesses());
+      refreshChatBusinessOptions(loadBusinesses());
+      updateOwnerPanel();
+      updateChatMessages();
+    }
+
+    showAll();
+  </script>
+</body>
+</html>
